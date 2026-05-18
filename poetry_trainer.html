@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поэзия · Дуэт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f7f7;
+    --text: #4b4b4b;
+    --text2: #777777;
+    --text3: #afafaf;
+    --border: #e5e5e5;
+    --border2: #d0d0d0;
+    --green: #58CC02;
+    --green-dark: #58A700;
+    --green-bg: #D7FFB8;
+    --yellow: #FFC800;
+    --yellow-dark: #E6B400;
+    --blue: #1CB0F6;
+    --blue-dark: #1899D6;
+    --blue-bg: #DDF4FF;
+    --red: #FF4B4B;
+    --red-dark: #EA2B2B;
+    --red-bg: #FFDFE0;
+    --purple: #CE82FF;
+    --purple-dark: #A560D6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131F24;
+      --surface: #202F36;
+      --text: #f7f7f7;
+      --text2: #afafaf;
+      --text3: #777777;
+      --border: #37464F;
+      --border2: #52656D;
+      --green-bg: #202F36;
+      --blue-bg: #202F36;
+      --red-bg: #2c1416;
+    }
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .top-bar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    max-width: 600px; margin: 0 auto;
+  }
+  .close-btn {
+    background: none; border: none; color: var(--text3);
+    font-size: 24px; cursor: pointer; font-weight: 700; line-height: 1;
+    padding: 4px 8px; font-family: inherit;
+  }
+  .close-btn:hover { color: var(--text2); }
+  .progress-track {
+    flex: 1; background: var(--border); border-radius: 99px; height: 16px;
+    overflow: hidden; position: relative;
+  }
+  .progress-bar {
+    background: var(--green); height: 100%; border-radius: 99px;
+    transition: width 0.4s ease; position: relative;
+  }
+  .progress-bar::after {
+    content: ''; position: absolute; top: 3px; left: 8px; right: 8px;
+    height: 4px; background: rgba(255,255,255,0.4); border-radius: 99px;
+  }
+  .hearts {
+    display: flex; align-items: center; gap: 4px;
+    color: var(--red); font-size: 18px; font-weight: 900;
+  }
+  .heart-ico { font-size: 22px; }
+
+  .stage-badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 99px; font-size: 10px; font-weight: 900;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stage-badge.authors { background: var(--green-bg); color: var(--green-dark); }
+  .stage-badge.works { background: var(--blue-bg); color: var(--blue-dark); }
+  .stage-badge.quotes { background: #FFF6D5; color: var(--yellow-dark); }
+  .stage-badge.themes { background: #F2E0FF; color: var(--purple-dark); }
+
+  .container { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+
+  .q-area { padding: 12px 0 140px; }
+  .q-header {
+    font-size: 22px; font-weight: 900; margin-bottom: 18px;
+    color: var(--text); line-height: 1.3;
+  }
+  .q-quote-card {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 16px; padding: 18px 20px; margin-bottom: 24px;
+    font-style: italic; font-size: 16px; line-height: 1.55;
+    font-weight: 600; color: var(--text); white-space: pre-line;
+  }
+  .q-quote-card.plain {
+    font-style: normal; font-weight: 800; text-align: center; font-size: 18px;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 12px; }
+  .choice {
+    background: var(--bg); border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 14px; padding: 14px 16px;
+    font-family: inherit; font-size: 16px; font-weight: 700;
+    color: var(--text); cursor: pointer; text-align: left;
+    transition: background 0.1s, transform 0.1s;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .choice:hover:not(:disabled):not(.selected):not(.correct):not(.wrong) { background: var(--surface); }
+  .choice:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 3px; }
+  .choice.selected {
+    border-color: var(--blue); border-bottom-color: var(--blue-dark);
+    background: var(--blue-bg); color: var(--blue-dark);
+  }
+  .choice.correct {
+    border-color: var(--green); border-bottom-color: var(--green-dark);
+    background: var(--green-bg); color: var(--green-dark);
+  }
+  .choice.wrong {
+    border-color: var(--red); border-bottom-color: var(--red-dark);
+    background: var(--red-bg); color: var(--red-dark);
+  }
+  .choice:disabled { cursor: default; }
+  .choice-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border: 2px solid var(--border);
+    border-radius: 7px; font-size: 12px; font-weight: 800;
+    color: var(--text3); flex-shrink: 0; margin-top: 1px;
+  }
+  .choice.selected .choice-num { border-color: var(--blue); color: var(--blue-dark); }
+  .choice.correct .choice-num { border-color: var(--green-dark); color: var(--green-dark); }
+  .choice.wrong .choice-num { border-color: var(--red-dark); color: var(--red-dark); }
+  .choice-txt { flex: 1; }
+  .choice-long .choice-txt {
+    font-style: italic; font-size: 14px; font-weight: 600; line-height: 1.5;
+  }
+
+  .footer {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg); border-top: 2px solid var(--border);
+    padding: 18px 16px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .footer-inner {
+    max-width: 600px; margin: 0 auto;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .feedback-icon {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 900;
+  }
+  .feedback { flex: 1; font-weight: 900; font-size: 17px; line-height: 1.3; }
+  .feedback-detail {
+    font-size: 13px; font-weight: 700; margin-top: 3px;
+    opacity: 0.85; font-style: italic;
+  }
+  .footer.correct { background: var(--green-bg); border-top-color: var(--green); }
+  .footer.correct .feedback-icon { background: var(--green); color: #fff; }
+  .footer.correct .feedback { color: var(--green-dark); }
+  .footer.wrong { background: var(--red-bg); border-top-color: var(--red); }
+  .footer.wrong .feedback-icon { background: var(--red); color: #fff; }
+  .footer.wrong .feedback { color: var(--red-dark); }
+
+  .btn-primary {
+    background: var(--green); color: #fff;
+    border: none; border-bottom: 4px solid var(--green-dark);
+    border-radius: 14px; padding: 14px 24px;
+    font-family: inherit; font-size: 15px; font-weight: 900;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    cursor: pointer; min-width: 160px;
+    transition: filter 0.1s, transform 0.1s;
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.05); }
+  .btn-primary:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 3px; }
+  .btn-primary:disabled {
+    background: var(--border); border-bottom-color: var(--border2);
+    color: var(--text3); cursor: default;
+  }
+  .btn-primary.btn-red { background: var(--red); border-bottom-color: var(--red-dark); }
+
+  .home { padding: 20px 0 40px; }
+  .home-title {
+    font-size: 28px; font-weight: 900; color: var(--text); margin-bottom: 4px;
+  }
+  .home-sub {
+    font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 22px;
+  }
+
+  .stats-row { display: flex; gap: 10px; margin-bottom: 22px; }
+  .stat-pill {
+    flex: 1; background: var(--surface); border: 2px solid var(--border);
+    border-bottom-width: 4px; border-radius: 14px; padding: 10px;
+    text-align: center;
+  }
+  .stat-pill-val { font-size: 20px; font-weight: 900; }
+  .stat-pill-lbl {
+    font-size: 10px; font-weight: 800; color: var(--text2);
+    letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px;
+  }
+  .stat-pill.streak .stat-pill-val { color: var(--yellow-dark); }
+  .stat-pill.xp .stat-pill-val { color: var(--green); }
+  .stat-pill.hearts-stat .stat-pill-val { color: var(--red); }
+
+  .section-h {
+    font-size: 12px; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text2); margin: 22px 0 10px;
+  }
+
+  .stage-card {
+    border-radius: 18px; padding: 16px 18px;
+    margin-bottom: 12px; cursor: pointer; color: #fff;
+    border-bottom: 4px solid; transition: filter 0.1s, transform 0.1s;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stage-card:hover { filter: brightness(1.05); }
+  .stage-card:active { transform: translateY(1px); border-bottom-width: 3px; }
+  .stage-card.s1 { background: var(--green); border-bottom-color: var(--green-dark); }
+  .stage-card.s2 { background: var(--blue); border-bottom-color: var(--blue-dark); }
+  .stage-card.s3 { background: var(--yellow); border-bottom-color: var(--yellow-dark); color: #4b3800; }
+  .stage-card.s4 { background: var(--purple); border-bottom-color: var(--purple-dark); }
+  .stage-card.s5 { background: var(--red); border-bottom-color: var(--red-dark); }
+  .stage-card.disabled { background: var(--border); border-bottom-color: var(--border2); color: var(--text3); cursor: not-allowed; }
+  .stage-card.disabled .stage-icon { background: rgba(0,0,0,0.05); }
+  .stage-icon {
+    width: 56px; height: 56px; background: rgba(255,255,255,0.22);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; flex-shrink: 0;
+  }
+  .stage-info { flex: 1; min-width: 0; }
+  .stage-num {
+    font-size: 10px; font-weight: 900; opacity: 0.85;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1px;
+  }
+  .stage-title {
+    font-size: 18px; font-weight: 900; margin-bottom: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .stage-sub { font-size: 12px; font-weight: 700; opacity: 0.92; }
+  .stage-arrow { font-size: 24px; font-weight: 900; opacity: 0.7; }
+
+  .done { text-align: center; padding: 30px 16px 100px; }
+  .done-emoji { font-size: 72px; margin-bottom: 16px; }
+  .done-title {
+    font-size: 26px; font-weight: 900; color: var(--green); margin-bottom: 6px;
+  }
+  .done-sub {
+    font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 24px;
+  }
+  .done-stats { display: flex; gap: 10px; margin-bottom: 28px; }
+  .done-stat {
+    flex: 1; border-radius: 14px; overflow: hidden;
+    border: 2px solid var(--border); border-bottom-width: 4px;
+  }
+  .done-stat-h {
+    padding: 8px; font-size: 10px; font-weight: 900; color: #fff;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .done-stat-h.g { background: var(--yellow); color: #4b3800; }
+  .done-stat-h.b { background: var(--blue); }
+  .done-stat-h.r { background: var(--red); }
+  .done-stat-v {
+    background: var(--bg); padding: 12px 8px;
+    font-size: 20px; font-weight: 900; color: var(--text);
+  }
+
+  .daily-goal {
+    background: var(--surface); border: 2px solid var(--border);
+    border-bottom-width: 4px; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .daily-goal-icon {
+    width: 42px; height: 42px; flex-shrink: 0;
+    background: var(--green-bg); color: var(--green-dark);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .daily-goal-info { flex: 1; min-width: 0; }
+  .daily-goal-label {
+    font-size: 11px; font-weight: 800; color: var(--text2);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .daily-goal-track {
+    background: var(--border); border-radius: 99px;
+    height: 10px; margin-top: 6px; overflow: hidden;
+  }
+  .daily-goal-bar {
+    background: var(--green); height: 100%; border-radius: 99px;
+    transition: width 0.5s ease; position: relative;
+  }
+  .daily-goal-bar::after {
+    content: ''; position: absolute; top: 2px; left: 6px; right: 6px;
+    height: 3px; background: rgba(255,255,255,0.45); border-radius: 99px;
+  }
+  .daily-goal-val {
+    font-size: 14px; font-weight: 900; color: var(--text);
+    white-space: nowrap;
+  }
+
+  .stage-progress {
+    margin-top: 8px; background: rgba(255,255,255,0.28);
+    border-radius: 99px; height: 8px; overflow: hidden;
+  }
+  .stage-card.s3 .stage-progress { background: rgba(0,0,0,0.18); }
+  .stage-progress-bar {
+    background: #fff; height: 100%;
+    border-radius: 99px; transition: width 0.5s ease;
+  }
+  .stage-card.s3 .stage-progress-bar { background: #4b3800; }
+  .stage-progress-txt {
+    font-size: 11px; font-weight: 800; opacity: 0.9; margin-top: 5px;
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)}
+  }
+  .shake { animation: shake 0.4s; }
+  @keyframes pop {
+    0%{transform:scale(0.6); opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1); opacity:1}
+  }
+  .pop { animation: pop 0.3s ease-out; }
+
+  .mode-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; padding: 10px; border-radius: 12px;
+    border: 2px solid var(--border); border-bottom-width: 4px;
+    background: var(--bg); color: var(--text2);
+    font-family: inherit; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: background 0.1s;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .mode-btn.active {
+    border-color: var(--green); border-bottom-color: var(--green-dark);
+    background: var(--green-bg); color: var(--green-dark);
+  }
+
+  .browse-topic-h {
+    font-size: 13px; font-weight: 900; color: var(--text);
+    background: var(--surface); padding: 10px 14px;
+    border-radius: 10px; margin: 16px 0 8px;
+    letter-spacing: 0.04em;
+  }
+  .browse-row {
+    background: var(--bg); border: 2px solid var(--border);
+    border-bottom-width: 3px; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 8px;
+  }
+  .browse-row-h { font-size: 14px; font-weight: 800; color: var(--text); }
+  .browse-row-q {
+    font-size: 13px; font-style: italic; color: var(--text2);
+    margin-top: 4px; line-height: 1.5; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div id="home-screen" class="container">
+  <div class="home">
+    <div class="home-title">Поэзия · Дуэт</div>
+    <div class="home-sub">Запомни авторов, произведения, цитаты и темы</div>
+
+    <div class="stats-row">
+      <div class="stat-pill streak">
+        <div class="stat-pill-val">🔥 <span id="streak-val">0</span></div>
+        <div class="stat-pill-lbl">Дней</div>
+      </div>
+      <div class="stat-pill xp">
+        <div class="stat-pill-val">⚡ <span id="xp-val">0</span></div>
+        <div class="stat-pill-lbl">XP всего</div>
+      </div>
+      <div class="stat-pill hearts-stat">
+        <div class="stat-pill-val">❤ 5</div>
+        <div class="stat-pill-lbl">Жизни</div>
+      </div>
+    </div>
+
+    <div class="daily-goal">
+      <div class="daily-goal-icon">🎯</div>
+      <div class="daily-goal-info">
+        <div class="daily-goal-label">Цель дня</div>
+        <div class="daily-goal-track"><div class="daily-goal-bar" id="daily-bar" style="width:0%"></div></div>
+      </div>
+      <div class="daily-goal-val"><span id="daily-xp-val">0</span>/<span id="daily-goal-val">30</span> XP</div>
+    </div>
+
+    <div class="mode-row">
+      <button class="mode-btn active" id="mode-lessons" onclick="setHomeMode('lessons')">Этапы</button>
+      <button class="mode-btn" id="mode-browse" onclick="setHomeMode('browse')">Все стихи</button>
+    </div>
+
+    <div id="lessons-view">
+      <div class="section-h">🎓 Путь обучения</div>
+
+      <div class="stage-card s1" onclick="startLesson('authors', 10)">
+        <div class="stage-icon">🖋️</div>
+        <div class="stage-info">
+          <div class="stage-num">Этап 1</div>
+          <div class="stage-title">Авторы</div>
+          <div class="stage-progress"><div class="stage-progress-bar" id="prog-bar-authors" style="width:0%"></div></div>
+          <div class="stage-progress-txt" id="prog-txt-authors">0 / 124</div>
+        </div>
+        <div class="stage-arrow">›</div>
+      </div>
+
+      <div class="stage-card s2" onclick="startLesson('works', 10)">
+        <div class="stage-icon">📚</div>
+        <div class="stage-info">
+          <div class="stage-num">Этап 2</div>
+          <div class="stage-title">Произведения</div>
+          <div class="stage-progress"><div class="stage-progress-bar" id="prog-bar-works" style="width:0%"></div></div>
+          <div class="stage-progress-txt" id="prog-txt-works">0 / 124</div>
+        </div>
+        <div class="stage-arrow">›</div>
+      </div>
+
+      <div class="stage-card s3" onclick="startLesson('quotes', 10)">
+        <div class="stage-icon">💬</div>
+        <div class="stage-info">
+          <div class="stage-num">Этап 3</div>
+          <div class="stage-title">Цитаты</div>
+          <div class="stage-progress"><div class="stage-progress-bar" id="prog-bar-quotes" style="width:0%"></div></div>
+          <div class="stage-progress-txt" id="prog-txt-quotes">0 / 124</div>
+        </div>
+        <div class="stage-arrow">›</div>
+      </div>
+
+      <div class="stage-card s4" onclick="startLesson('themes', 10)">
+        <div class="stage-icon">🎭</div>
+        <div class="stage-info">
+          <div class="stage-num">Этап 4</div>
+          <div class="stage-title">Темы</div>
+          <div class="stage-progress"><div class="stage-progress-bar" id="prog-bar-themes" style="width:0%"></div></div>
+          <div class="stage-progress-txt" id="prog-txt-themes">0 / 124</div>
+        </div>
+        <div class="stage-arrow">›</div>
+      </div>
+
+      <div class="section-h">⭐ Дополнительно</div>
+
+      <div class="stage-card s5" onclick="startLesson('mix', 15)">
+        <div class="stage-icon">🎯</div>
+        <div class="stage-info">
+          <div class="stage-num">Большой урок</div>
+          <div class="stage-title">Микс · 15 заданий</div>
+          <div class="stage-sub">Все типы вопросов вперемешку</div>
+        </div>
+        <div class="stage-arrow">›</div>
+      </div>
+
+      <div class="stage-card s3" id="mistakes-card" onclick="startMistakes()">
+        <div class="stage-icon">📝</div>
+        <div class="stage-info">
+          <div class="stage-num">Повторение</div>
+          <div class="stage-title">Работа над ошибками</div>
+          <div class="stage-sub" id="mistakes-count">0 карточек</div>
+        </div>
+        <div class="stage-arrow">›</div>
+      </div>
+    </div>
+
+    <div id="browse-view" class="hidden">
+      <div id="browse-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="lesson-screen" class="hidden">
+  <div class="top-bar">
+    <button class="close-btn" onclick="quitLesson()">✕</button>
+    <div class="progress-track"><div class="progress-bar" id="lesson-progress" style="width:0%"></div></div>
+    <div class="hearts" id="hearts-wrap">
+      <span class="heart-ico">❤</span><span id="lesson-hearts">5</span>
+    </div>
+  </div>
+  <div class="container">
+    <div class="q-area">
+      <div id="q-stage-badge"></div>
+      <div class="q-header" id="q-header"></div>
+      <div id="q-content"></div>
+    </div>
+  </div>
+  <div class="footer" id="footer">
+    <div class="footer-inner">
+      <div class="feedback-icon hidden" id="fb-icon"></div>
+      <div class="feedback" id="fb-text"></div>
+      <button class="btn-primary" id="btn-action" onclick="actionBtn()" disabled>Проверить</button>
+    </div>
+  </div>
+</div>
+
+<div id="done-screen" class="hidden container">
+  <div class="done">
+    <div class="done-emoji" id="done-emoji">🎉</div>
+    <div class="done-title" id="done-title">Урок завершён!</div>
+    <div class="done-sub" id="done-sub">Отличная работа!</div>
+    <div class="done-stats">
+      <div class="done-stat">
+        <div class="done-stat-h g">XP</div>
+        <div class="done-stat-v" id="done-xp">0</div>
+      </div>
+      <div class="done-stat">
+        <div class="done-stat-h b">Точность</div>
+        <div class="done-stat-v" id="done-acc">0%</div>
+      </div>
+      <div class="done-stat">
+        <div class="done-stat-h r">Жизни</div>
+        <div class="done-stat-v" id="done-hearts">5</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="goHome()">Продолжить</button>
+  </div>
+</div>
+
+<script>
+const ALL_CARDS = [
+  {topic:"Патриотическая тема",author:"Ахматова",title:"«Мне голос был…»",question:"Как Ахматова ответила на призыв покинуть Россию?",quote:"«Но равнодушно и спокойно / Руками я замкнула слух, / Чтоб этой речью недостойной / Не осквернялся скорбный дух.»"},
+  {topic:"Патриотическая тема",author:"Лермонтов",title:"«Бородино»",question:"Какой клятвой заканчивается речь солдата в «Бородино»?",quote:"«Умремте же под Москвой… / И умереть мы обещали, / И клятву верности сдержали / Мы в Бородинский бой.»"},
+  {topic:"Патриотическая тема",author:"Тютчев",title:"«Умом Россию не понять»",question:"Как Тютчев определяет отношение к России?",quote:"«Умом Россию не понять, / Аршином общим не измерить: / У ней особенная стать — / В Россию можно только верить.»"},
+  {topic:"Изображение явлений природы очеловеченными",author:"Тютчев",title:"«Полдень»",question:"Какой мифологический образ завершает картину природы в «Полдень»?",quote:"«И сам теперь великий Пан / В пещере нимф покойно дремлет.»"},
+  {topic:"Изображение явлений природы очеловеченными",author:"Фет",title:"«Учись у них – у дуба, у берёзы»",question:"Чему учит лирического героя зимняя природа у Фета?",quote:"«Они стоят, молчат; молчи и ты!»"},
+  {topic:"Изображение явлений природы очеловеченными",author:"Пастернак",title:"«Июль»",question:"Каким образом Пастернак изображает июль в доме?",quote:"«Июль с грозой, июльский воздух / Снял комнаты у нас внаем.»"},
+  {topic:"Отображение в картинах природы человеческой души",author:"Жуковский",title:"«Море»",question:"Что скрывает море в бездне покойной, по Жуковскому?",quote:"«Ты в бездне покойной скрываешь смятенье, / Ты, небом любуясь, дрожишь за него.»"},
+  {topic:"Отображение в картинах природы человеческой души",author:"Лермонтов",title:"«Когда волнуется желтеющая нива…»",question:"Что происходит с душой лирического героя при виде природы?",quote:"«Тогда смиряется души моей тревога, / И счастье я могу постигнуть на земле, / И в небесах я вижу бога.»"},
+  {topic:"Конфликт поэта и толпы",author:"Лермонтов",title:"«Пророк»",question:"Что происходит с поэтом-пророком, когда он провозглашает любовь и правду?",quote:"«В меня все ближние мои / Бросали бешено каменья.»"},
+  {topic:"Конфликт поэта и толпы",author:"Маяковский",title:"«Нате!»",question:"Как Маяковский характеризует толпу в «Нате!»?",quote:"«Все вы на бабочку поэтиного сердца / взгромоздитесь, грязные, в калошах и без калош.»"},
+  {topic:"Конфликт поэта и толпы",author:"Пушкин",title:"«Поэт»",question:"Как поэт ведёт себя среди людей в обычной жизни?",quote:"«К ногам народного кумира / Не клонит гордой головы;»"},
+  {topic:"Социальная проблематика",author:"Блок",title:"«Фабрика»",question:"Каков образ рабочих в «Фабрике» Блока?",quote:"«Он медным голосом зовет / Согнуть измученные спины»"},
+  {topic:"Социальная проблематика",author:"Пушкин",title:"«Анчар»",question:"Чем заканчивается путь раба, посланного к анчару?",quote:"«И умер бедный раб у ног / Непобедимого владыки.»"},
+  {topic:"Социальная проблематика",author:"Некрасов",title:"«Железная дорога»",question:"Каков главный вывод о русском народе в «Железной дороге»?",quote:"«Вынес и эту дорогу железную — / Вынесет всё, что господь ни пошлет!»"},
+  {topic:"Исповедальные мотивы",author:"Блок",title:"«О, я хочу безумно жить»",question:"На что надеется лирический герой Блока в будущем?",quote:"«Он весь — дитя добра и света, / Он весь — свободы торжество!»"},
+  {topic:"Исповедальные мотивы",author:"Есенин",title:"«Письмо матери»",question:"Как Есенин характеризует себя в письме матери?",quote:"«Не такой уж горький я пропойца, / Чтоб, тебя не видя, умереть.»"},
+  {topic:"Исповедальные мотивы",author:"Лермонтов",title:"«Выхожу один я на дорогу»",question:"О чём мечтает лирический герой?",quote:"«Я ищу свободы и покоя! / Я б хотел забыться и заснуть!»"},
+  {topic:"Тема Бога",author:"Пастернак",title:"«Гамлет»",question:"Как герой «Гамлета» принимает свою судьбу?",quote:"«Но продуман распорядок действий, / И неотвратим конец пути.»"},
+  {topic:"Тема Бога",author:"Пушкин",title:"«Пророк»",question:"Каков наказ бога пророку в финале стихотворения?",quote:"«Восстань, пророк, и виждь, и внемли, / Исполнись волею моей, / И, обходя моря и земли, / Глаголом жги сердца людей»."},
+  {topic:"Тема Бога",author:"Маяковский",title:"Поэма «Облако в штанах»",question:"Как Маяковский характеризует бога в поэме?",quote:"«Я думал — ты всесильный божище, / а ты недоучка, крохотный божик.»"},
+  {topic:"Тема звезды",author:"Маяковский",title:"«Послушайте!»",question:"В чём главный вопрос «Послушайте!» Маяковского?",quote:"«Ведь, если звезды зажигают — / значит — это кому-нибудь нужно?»"},
+  {topic:"Тема звезды",author:"Пушкин",title:"«К Чаадаеву»",question:"С чем сравнивается будущее освобождение России?",quote:"«Товарищ, верь: взойдет она, / Звезда пленительного счастья, / Россия вспрянет ото сна»"},
+  {topic:"Тема матери",author:"Есенин",title:"«Письмо матери»",question:"Кем является мать для лирического героя?",quote:"«Ты одна мне помощь и отрада, / Ты одна мне несказанный свет.»"},
+  {topic:"Тема матери",author:"Ахматова",title:"Поэма «Реквием»",question:"Как описана мать в финале «Реквиема» Ахматовой?",quote:"«А туда, где молча Мать стояла, / Так никто взглянуть и не посмел.»"},
+  {topic:"Тема матери",author:"Твардовский",title:"«Памяти матери»",question:"Когда, по Твардовскому, происходит прощание с матерями?",quote:"«Прощаемся мы с матерями / Задолго до крайнего срока — / Ещё в нашей юности ранней, / Ещё у родного порога»"},
+  {topic:"Тема детства",author:"Цветаева",title:"«Книги в красном переплёте»",question:"Чем является детство в стихотворении Цветаевой?",quote:"«О золотые времена, / Где взор смелей и сердце чище!»"},
+  {topic:"Тема детства",author:"Лермонтов",title:"«Как часто, пёстрою толпою окружён»",question:"Что видит Лермонтов, погрузившись в мечту о детстве?",quote:"«И вижу я себя ребенком, и кругом / Родные всё места: высокий барский дом»"},
+  {topic:"Личность и эпоха",author:"Лермонтов",title:"«Дума»",question:"Как Лермонтов оценивает своё поколение?",quote:"«Печально я гляжу на наше поколенье! / Его грядущее — иль пусто, иль темно»"},
+  {topic:"Личность и эпоха",author:"Мандельштам",title:"«За гремучую доблесть…»",question:"Как Мандельштам описывает своё противостояние с эпохой?",quote:"«Мне на плечи кидается век-волкодав, / Но не волк я по крови своей»"},
+  {topic:"Мотив быстротечности жизни",author:"Пушкин",title:"«Вновь я посетил…»",question:"Какова главная мысль о времени в «Вновь я посетил…»?",quote:"«Уж десять лет ушло с тех пор — и много / Переменилось в жизни для меня»"},
+  {topic:"Мотив быстротечности жизни",author:"Есенин",title:"«Не жалею, не зову, не плачу…»",question:"С чем сравнивает Есенин ушедшую молодость?",quote:"«Все пройдет, как с белых яблонь дым. / Увяданья золотом охваченный, / Я не буду больше молодым.»"},
+  {topic:"Мотив быстротечности жизни",author:"Пастернак",title:"«Снег идёт»",question:"С чем сравнивает Пастернак течение времени?",quote:"«Может быть, за годом год / Следуют, как снег идет, / Или как слова в поэме?»"},
+  {topic:"Изображение зимы",author:"Пушкин",title:"«Зимняя дорога»",question:"Каково настроение зимней дороги у Пушкина?",quote:"«По дороге зимней, скучной / Тройка борзая бежит, / Колокольчик однозвучный / Утомительно гремит.»"},
+  {topic:"Изображение зимы",author:"Пастернак",title:"«Зимняя ночь»",question:"Какой образ объединяет любовь и зиму в «Зимней ночи»?",quote:"«Мело, мело по всей земле / Во все пределы. / Свеча горела на столе, / Свеча горела.»"},
+  {topic:"Изображение весны",author:"Пастернак",title:"«Февраль! Достать чернил и плакать…»",question:"Как Пастернак передаёт приход весны через письмо?",quote:"«Февраль. Достать чернил и плакать! / Писать о феврале навзрыд»"},
+  {topic:"Изображение весны",author:"Фет",title:"«Это утро, радость эта…»",question:"Каков главный приём в «Это утро, радость эта…»?",quote:"«Эта дробь и эти трели, / Это всё — весна.»"},
+  {topic:"Изображение лета",author:"Тютчев",title:"«Не остывшая от зною…»",question:"Каким предстаёт июльская ночь у Тютчева?",quote:"«Не остывшая от зною, / Ночь июльская блистала…»"},
+  {topic:"Изображение лета",author:"Пастернак",title:"«Июль»",question:"Каким словом Пастернак характеризует июль?",quote:"«Степной нечесаный растрёпа»"},
+  {topic:"Изображение осени",author:"Тютчев",title:"«Есть в осени первоначальной…»",question:"Каким словом Тютчев описывает осенний день?",quote:"«Весь день стоит как бы хрустальный, / И лучезарны вечера…»"},
+  {topic:"Изображение осени",author:"Ахматова",title:"«Заплаканная осень, как вдова…»",question:"С кем сравнивает Ахматова осень?",quote:"«Заплаканная осень, как вдова / В одеждах черных, все сердца туманит…»"},
+  {topic:"Великая Отечественная война",author:"Твардовский",title:"«Я знаю, никакой моей вины…»",question:"В чём состоит мучительное переживание лирического героя Твардовского?",quote:"«Я знаю, никакой моей вины / В том, что другие не пришли с войны…»"},
+  {topic:"Великая Отечественная война",author:"Окуджава",title:"«А мы с тобой, брат, из пехоты…»",question:"Как заканчивается стихотворение Окуджавы о войне?",quote:"«Четыре года мать без сына… / Бери шинель — пошли домой.»"},
+  {topic:"Жизнь и смерть",author:"Пушкин",title:"«Элегия»",question:"Чего хочет лирический герой в «Элегии» Пушкина?",quote:"«Я жить хочу, чтоб мыслить и страдать»"},
+  {topic:"Жизнь и смерть",author:"Блок",title:"«Ночь, улица, фонарь, аптека…»",question:"Каков главный образ цикличности у Блока?",quote:"«Умрешь — начнешь опять сначала / И повторится все, как встарь»"},
+  {topic:"Жизнь и смерть",author:"Есенин",title:"«Мы теперь уходим понемногу…»",question:"Почему дороги люди лирическому герою Есенина?",quote:"«Оттого и дороги мне люди, / Что живут со мною на земле.»"},
+  {topic:"Идеальный женский образ",author:"Пушкин",title:"«К***»",question:"Как Пушкин определяет явление возлюбленной?",quote:"«Передо мной явилась ты, / Как мимолетное виденье, / Как гений чистой красоты.»"},
+  {topic:"Идеальный женский образ",author:"Блок",title:"«Вхожу я в темные храмы…»",question:"Кого ждёт лирический герой в тёмных храмах?",quote:"«Там жду я Прекрасной Дамы / …Только образ, лишь сон о Ней.»"},
+  {topic:"Образ моря",author:"Жуковский",title:"«Море»",question:"Каким показывает Жуковский внешне спокойное море?",quote:"«Обманчив твоей неподвижности вид: / Ты в бездне покойной скрываешь смятенье»"},
+  {topic:"Образ моря",author:"Цветаева",title:"«Кто создан из камня, кто создан из глины…»",question:"С чем отождествляет себя Цветаева в этом стихотворении?",quote:"«Мне дело — измена, мне имя — Марина, / Я — бренная пена морская.»"},
+  {topic:"Образ моря",author:"Пушкин",title:"«К морю»",question:"Какими словами Пушкин прощается с морем?",quote:"«Как я любил твои отзывы, / Глухие звуки, бездны глас / И тишину в вечерний час»"},
+  {topic:"Тема любви к Родине",author:"Лермонтов",title:"«Родина»",question:"Как Лермонтов называет свою любовь к отчизне?",quote:"«Люблю отчизну я, но странною любовью!»"},
+  {topic:"Тема любви к Родине",author:"Есенин",title:"«Гой ты, Русь, моя родная…»",question:"Что отвечает герой на призыв оставить Русь ради рая?",quote:"«Я скажу: «Не надо рая, / Дайте родину мою».»"},
+  {topic:"Тема любви к Родине",author:"Ахматова",title:"«Родная земля»",question:"Как Ахматова определяет связь с родной землёй?",quote:"«Но ложимся в нее и становимся ею, / Оттого и зовем так свободно — своею.»"},
+  {topic:"Тема любви",author:"Маяковский",title:"«Лиличка!»",question:"Каков масштаб любви в «Лиличке!» Маяковского?",quote:"«Кроме любви твоей, / мне / нету моря»"},
+  {topic:"Тема любви",author:"Тютчев",title:"«К. Б.»",question:"Что происходит с сердцем после встречи в «К. Б.»?",quote:"«Я встретил вас — и все былое / В отжившем сердце ожило»"},
+  {topic:"Тема одиночества",author:"Лермонтов",title:"«И скучно, и грустно…»",question:"Почему лирический герой не может найти себе спутника?",quote:"«И скучно и грустно, и некому руку подать / В минуту душевной невзгоды…»"},
+  {topic:"Тема одиночества",author:"Пастернак",title:"«Никого не будет в доме…»",question:"Что наполняет дом в стихотворении Пастернака?",quote:"«Никого не будет в доме, / Кроме сумерек. Один / Зимний день в сквозном проеме / Незадернутых гардин.»"},
+  {topic:"Тема расставания",author:"Ахматова",title:"«Сжала руки под тёмной вуалью…»",question:"Что кричит героиня уходящему возлюбленному?",quote:"«Я крикнула: «Шутка / Всё, что было. Уйдешь, я умру.»"},
+  {topic:"Тема расставания",author:"Блок",title:"«О доблестях, о подвигах, о славе…»",question:"Как Блок описывает уход любимой?",quote:"«Ты в синий плащ печально завернулась, / В сырую ночь ты из дому ушла.»"},
+  {topic:"Высокое назначение поэта",author:"Фет",title:"«Одним толчком согнать ладью живую…»",question:"В чём Фет видит призвание истинного поэта?",quote:"«Шепнуть о том, пред чем язык немеет, / Усилить бой бестрепетных сердец»"},
+  {topic:"Высокое назначение поэта",author:"Пастернак",title:"«Быть знаменитым некрасиво…»",question:"В чём, по Пастернаку, цель творчества?",quote:"«Цель творчества — самоотдача, / А не шумиха, не успех.»"},
+  {topic:"Тема творчества",author:"Ахматова",title:"«Мне ни к чему одические рати»",question:"Откуда, по Ахматовой, растут стихи?",quote:"«Когда б вы знали, из какого сора / Растут стихи, не ведая стыда»"},
+  {topic:"Тема творчества",author:"Пастернак",title:"«Быть знаменитым некрасиво…»",question:"Каков жизненный девиз поэта у Пастернака?",quote:"«Быть живым, живым и только, / Живым и только до конца.»"},
+  {topic:"Сатирические мотивы",author:"Мандельштам",title:"«Мы живём, под собою не чуя земли…»",question:"Как Мандельштам описывает методы «кремлёвского горца»?",quote:"«Как подкову, кует за указом указ: / Кому в пах, кому в лоб, кому в бровь, кому в глаз.»"},
+  {topic:"Сатирические мотивы",author:"Маяковский",title:"«Нате!»",question:"Как Маяковский изображает «обрюзгшую» публику?",quote:"«Через час отсюда в чистый переулок / вытечет по человеку ваш обрюзгший жир»"},
+  {topic:"Поэт и поэзия",author:"Пушкин",title:"«Пророк»",question:"Что сделал серафим с лирическим героем «Пророка»?",quote:"«И вырвал грешный мой язык… / И жало мудрыя змеи / В уста замершие мои / Вложил десницею кровавой.»"},
+  {topic:"Поэт и поэзия",author:"Ахматова",title:"«Мне ни к чему одические рати»",question:"Как звучит стих, рождённый из «сора», по Ахматовой?",quote:"«И стих уже звучит, задорен, нежен, / На радость вам и мне.»"},
+  {topic:"Тема свободы",author:"Лермонтов",title:"«Парус»",question:"Чего просит мятежный парус вместо покоя?",quote:"«А он, мятежный, просит бури, / Как будто в бурях есть покой!»"},
+  {topic:"Тема свободы",author:"Пушкин",title:"«Узник»",question:"О чём мечтает орёл в «Узнике» Пушкина?",quote:"«Мы вольные птицы; пора, брат, пора! / Туда, где синеют морские края»"},
+  {topic:"Тема дружбы",author:"Пушкин",title:"«19 октября»",question:"Как Пушкин характеризует союз друзей?",quote:"«Друзья мои, прекрасен наш союз! / Он как душа неразделим и вечен»"},
+  {topic:"Тема дружбы",author:"Есенин",title:"«До свиданья, друг мой, до свиданья…»",question:"Какова главная мысль прощального стихотворения Есенина?",quote:"«В этой жизни умирать не ново, / Но и жить, конечно, не новей.»"},
+  {topic:"Обращение к литературным предшественникам",author:"Цветаева",title:"«Стихи к Блоку»",question:"Как Цветаева описывает имя Блока?",quote:"«Имя твое — льдинка на языке. / Имя твое — пять букв.»"},
+  {topic:"Обращение к литературным предшественникам",author:"Маяковский",title:"«Юбилейное»",question:"Как Маяковский обращается к Пушкину?",quote:"«Александр Сергеевич, / разрешите представиться»"},
+  {topic:"Памятники",author:"Державин",title:"«Памятник»",question:"Из чего воздвиг Державин свой памятник?",quote:"«Я памятник себе воздвиг чудесный, вечный, / Металлов тверже он и выше пирамид»"},
+  {topic:"Памятники",author:"Пушкин",title:"«Я памятник воздвиг себе нерукотворный…»",question:"В чём Пушкин видит своё поэтическое бессмертие?",quote:"«Нет, весь я не умру — душа в заветной лире / Мой прах переживет и тленья убежит»"},
+  {topic:"Тема внутренней свободы",author:"Лермонтов",title:"«Парус»",question:"Что символизирует парус в стихотворении Лермонтова?",quote:"«Что ищет он в стране далекой? / Что кинул он в краю родном?»"},
+  {topic:"Тема внутренней свободы",author:"Цветаева",title:"«Кто создан из камня, кто создан из глины…»",question:"Как Цветаева утверждает свою независимость?",quote:"«Сквозь каждое сердце, сквозь каждые сети / Пробьется мое своеволье.»"},
+  {topic:"Двоемирие",author:"Блок",title:"«Незнакомка»",question:"Что видит лирический герой за тёмной вуалью незнакомки?",quote:"«Смотрю за темную вуаль, / И вижу берег очарованный / И очарованную даль.»"},
+  {topic:"Двоемирие",author:"Жуковский",title:"«Море»",question:"В чём состоит двоемирие моря у Жуковского?",quote:"«Ты в бездне покойной скрываешь смятенье, / Ты, небом любуясь, дрожишь за него.»"},
+  {topic:"Трагедия войны",author:"Окуджава",title:"«Ах, война, что ж ты сделала, подлая»",question:"Как описывает Окуджава уход мальчиков на войну?",quote:"«Повзрослели они до поры, / на пороге едва помаячили / и ушли за солдатом солдат…»"},
+  {topic:"Трагедия войны",author:"Твардовский",title:"«Я знаю, никакой моей вины…»",question:"Каким рефреном заканчивается стихотворение Твардовского?",quote:"«Речь не о том, но всё же, всё же, всё же…»"},
+  {topic:"Тема предательства",author:"Блок",title:"«О доблестях, о подвигах, о славе…»",question:"Как описывает Блок измену возлюбленной?",quote:"«Ты отдала свою судьбу другому, / И я забыл прекрасное лицо.»"},
+  {topic:"Тема смерти",author:"Лермонтов",title:"«Смерть поэта»",question:"Как погиб поэт, по Лермонтову?",quote:"«Погиб поэт! — невольник чести — / Пал, оклеветанный молвой»"},
+  {topic:"Тема смерти",author:"Лермонтов",title:"«Сон»",question:"Что снится девушке в «Сне» Лермонтова?",quote:"«И снилась ей долина Дагестана; / Знакомый труп лежал в долине той»"},
+  {topic:"Тема власти",author:"Державин",title:"«Властителям и судиям»",question:"Что открывает Державин правителям?",quote:"«Цари! Я мнил, вы боги властны, / Но вы, как я подобно, страстны, / И так же смертны, как и я.»"},
+  {topic:"Тема власти",author:"Мандельштам",title:"«Мы живём, под собою не чуя земли…»",question:"Как Мандельштам называет Сталина?",quote:"«А где хватит на полразговорца, / Там припомнят кремлёвского горца.»"},
+  {topic:"Мотив жизнеприятия",author:"Есенин",title:"«Не жалею, не зову, не плачу…»",question:"Как Есенин принимает увядание жизни?",quote:"«Будь же ты вовек благословенно, / Что пришло процвесть и умереть.»"},
+  {topic:"Мотив дороги",author:"Есенин",title:"«Серебристая дорога»",question:"Чем является дорога для лирического героя Есенина?",quote:"«Серебристая дорога, / Ты зовешь меня куда?»"},
+  {topic:"Мотив дороги",author:"Пушкин",title:"«Зимняя дорога»",question:"Каков образ зимней дороги у Пушкина?",quote:"«Сквозь волнистые туманы / Пробирается луна, / На печальные поляны / Льет печально свет она.»"},
+  {topic:"Тема народа",author:"Некрасов",title:"«Железная дорога»",question:"В каких условиях строился путь, по Некрасову?",quote:"«Жили в землянках, боролися с голодом, / Мерзли и мокли, болели цингой.»"},
+  {topic:"Тема народа",author:"Пушкин",title:"«Анчар»",question:"Как описывает Пушкин власть над человеком?",quote:"«Но человека человек / Послал к анчару властным взглядом»"},
+  {topic:"Философские вопросы",author:"Тютчев",title:"«Silentium!»",question:"Что советует Тютчев о сокровенных чувствах?",quote:"«Молчи, скрывайся и таи / И чувства и мечты свои»"},
+  {topic:"Философские вопросы",author:"Лермонтов",title:"«Три пальмы»",question:"В чём трагедия трёх пальм в стихотворении Лермонтова?",quote:"«На то ль мы родились, чтоб здесь увядать? / Не прав твой, о небо, святой приговор!»"},
+  {topic:"Элегии",author:"Пушкин",title:"«Элегия»",question:"Чего хочет лирический герой пушкинской «Элегии»?",quote:"«Но не хочу, о други, умирать; / Я жить хочу, чтоб мыслить и страдать»"},
+  {topic:"Элегии",author:"Лермонтов",title:"«И скучно, и грустно…»",question:"Каков главный вывод лирического героя о жизни?",quote:"«И жизнь, как посмотришь с холодным вниманьем вокруг — / Такая пустая и глупая шутка…»"},
+  {topic:"Крестьянская тема",author:"Пушкин",title:"«Деревня»",question:"Как Пушкин характеризует власть помещика?",quote:"«Здесь барство дикое, без чувства, без закона, / Присвоило себе насильственной лозой / И труд, и собственность, и время земледельца.»"},
+  {topic:"Крестьянская тема",author:"Некрасов",title:"«Тройка»",question:"Какова судьба крестьянской девушки, по Некрасову?",quote:"«От работы и чёрной и трудной / Отцветёшь, не успевши расцвесть»"},
+  {topic:"Молитвы",author:"Ахматова",title:"«Молитва»",question:"О чём молит Ахматова в своей «Молитве»?",quote:"«Чтобы туча над темной Россией / Стала облаком в славе лучей.»"},
+  {topic:"Молитвы",author:"Лермонтов",title:"«Молитва»",question:"Каков эффект молитвы на лирического героя Лермонтова?",quote:"«И верится, и плачется, / И так легко, легко…»"},
+  {topic:"Столкновение мечты и реальности",author:"Блок",title:"«Незнакомка»",question:"Что противостоит прекрасной незнакомке в стихотворении Блока?",quote:"«И пьяницы с глазами кроликов / «In vino veritas!» кричат.»"},
+  {topic:"Тема образования",author:"Некрасов",title:"«Школьник»",question:"На кого ссылается Некрасов как на пример народного просвещения?",quote:"«Скоро сам узнаешь в школе, / Как архангельский мужик / По своей и божьей воле / Стал разумен и велик.»"},
+  {topic:"Тема воспоминаний",author:"Пушкин",title:"«Вновь я посетил…»",question:"Что чувствует Пушкин, вернувшись в знакомые места?",quote:"«Минувшее меня объемлет живо»"},
+  {topic:"Судьба поколения",author:"Ахматова",title:"«Не с теми я, кто бросил землю…»",question:"Как Ахматова относится к эмигрантам?",quote:"«Не с теми я, кто бросил землю / На растерзание врагам»"},
+  {topic:"Тема избранности",author:"Пастернак",title:"«Гамлет»",question:"Как герой «Гамлета» воспринимает свою роль?",quote:"«Я люблю твой замысел упрямый / И играть согласен эту роль.»"},
+  {topic:"Тема избранности",author:"Фет",title:"«Одним толчком согнать ладью живую…»",question:"Что отличает избранного поэта, по Фету?",quote:"«Вот чем певец лишь избранный владеет, / Вот в чем его и признак и венец!»"},
+  {topic:"Мотив ушедшей любви",author:"Пушкин",title:"«Я вас любил…»",question:"Каким пожеланием заканчивает Пушкин стихотворение о прошедшей любви?",quote:"«Я вас любил так искренно, так нежно, / Как дай вам бог любимой быть другим.»"},
+  {topic:"Мотив ушедшей любви",author:"Ахматова",title:"«Песня последней встречи»",question:"Какой жест выражает потрясение героини Ахматовой?",quote:"«Я на правую руку надела / Перчатку с левой руки.»"},
+  {topic:"Тема бунта",author:"Маяковский",title:"«Нате!»",question:"Как Маяковский бросает вызов толпе в «Нате!»?",quote:"«Я захохочу и радостно плюну, / плюну в лицо вам»"},
+  {topic:"Тема бунта",author:"Мандельштам",title:"«За гремучую доблесть…»",question:"Как Мандельштам подчёркивает своё достоинство перед эпохой?",quote:"«И меня только равный убьет»"},
+  {topic:"Сущность поэзии",author:"Фет",title:"«Одним толчком согнать ладью живую…»",question:"В чём видит Фет главную задачу поэзии?",quote:"«Дать жизни вздох, дать сладость тайным мукам, / Чужое вмиг почувствовать своим»"},
+  {topic:"Сущность поэзии",author:"Пастернак",title:"«Во всём мне хочется дойти…»",question:"С чем сравнивает Пастернак достигнутое торжество в поэзии?",quote:"«Достигнутого торжества / Игра и мука — / Натянутая тетива / Тугого лука.»"},
+  {topic:"Образ города",author:"Блок",title:"«Ночь, улица, фонарь, аптека…»",question:"Каков городской пейзаж в этом стихотворении Блока?",quote:"«Ночь, ледяная рябь канала, / Аптека, улица, фонарь.»"},
+  {topic:"Образ города",author:"Ахматова",title:"«Стихи о Петербурге»",question:"Каким видит Петербург Ахматова?",quote:"«Вновь Исакий в облаченье / Из литого серебра.»"},
+  {topic:"Тема музыки",author:"Фет",title:"«Сияла ночь. Луной был полон сад…»",question:"Как Фет описывает исполнение романса?",quote:"«Ты пела до зари, в слезах изнемогая, / Что ты одна — любовь, что нет любви иной»"},
+  {topic:"Обращение к историческому прошлому",author:"Лермонтов",title:"«Бородино»",question:"Чем завершается рассказ ветерана о Бородинской битве?",quote:"«Немногие вернулись с поля… / Не будь на то господня воля, / Не отдали б Москвы!»"},
+  {topic:"Обращение к историческому прошлому",author:"Блок",title:"«На поле Куликовом»",question:"Каков образ вечной борьбы в «На поле Куликовом»?",quote:"«И вечный бой! Покой нам только снится / Сквозь кровь и пыль…»"},
+  {topic:"Героический образ русского солдата",author:"Рождественский",title:"«На Земле безжалостно маленькой…»",question:"Как Рождественский описывает величие павшего солдата?",quote:"«…то на всей земле не хватило мрамора, / чтобы вырубить парня / в полный рост!»"},
+  {topic:"Человек и природа",author:"Лермонтов",title:"«Тучи»",question:"Чем отличается лирический герой от туч в стихотворении Лермонтова?",quote:"«Чужды вам страсти и чужды страдания; / Вечно холодные, вечно свободные, / Нет у вас родины, нет вам изгнания.»"},
+  {topic:"Человек и природа",author:"Жуковский",title:"«Море»",question:"Как Жуковский характеризует море в целом?",quote:"«Ты живо; ты дышишь; смятенной любовью, / Тревожною думой наполнено ты.»"},
+  {topic:"Тема счастья",author:"Тютчев",title:"«К. Б.»",question:"Что происходит с сердцем после встречи с ней у Тютчева?",quote:"«Я вспомнил время золотое — / И сердцу стало так тепло…»"},
+  {topic:"Тема счастья",author:"Блок",title:"«О, я хочу безумно жить»",question:"Каким будет образ поэта в памяти потомков?",quote:"«Он весь — дитя добра и света, / Он весь — свободы торжество!»"},
+  {topic:"Размышление о сущности любви",author:"Тютчев",title:"«О, как убийственно мы любим…»",question:"Что губит любовь, по Тютчеву?",quote:"«Как в буйной слепоте страстей / Мы то всего вернее губим, / Что сердцу нашему милей!»"},
+  {topic:"Размышление о сущности любви",author:"Пастернак",title:"«Любить иных — тяжёлый крест…»",question:"Как Пастернак характеризует возлюбленную?",quote:"«А ты прекрасна без извилин, / И прелести твоей секрет / Разгадке жизни равносилен.»"},
+  {topic:"Первая любовь",author:"Есенин",title:"«Не бродить, не мять в кустах багряных»",question:"Как Есенин описывает образ первой любви?",quote:"«Нежная, красивая была / На закат ты розовый похожа…»"},
+  {topic:"Тема избранности",author:"Пушкин",title:"«Пророк»",question:"Кем становится лирический герой после преображения серафимом?",quote:"«Восстань, пророк, и виждь, и внемли, / Исполнись волею моей»"},
+  {topic:"Жизненное/творческое кредо",author:"Пастернак",title:"«Быть знаменитым некрасиво…»",question:"Каков жизненный девиз поэта у Пастернака?",quote:"«Быть живым, живым и только, / Живым и только до конца.»"},
+  {topic:"Жизненное/творческое кредо",author:"Ахматова",title:"«Мне ни к чему одические рати»",question:"Каков творческий принцип Ахматовой?",quote:"«По мне, в стихах все быть должно некстати, / Не так, как у людей.»"},
+];
+
+const ALL_AUTHORS = [...new Set(ALL_CARDS.map(c => c.author))];
+const ALL_TOPICS  = [...new Set(ALL_CARDS.map(c => c.topic))];
+const TITLE_AUTHORS = {};
+ALL_CARDS.forEach(c => {
+  (TITLE_AUTHORS[c.title] = TITLE_AUTHORS[c.title] || new Set()).add(c.author);
+});
+
+const STAGE_NAMES = {
+  authors: { name: 'Этап 1 · Авторы', cls: 'authors' },
+  works:   { name: 'Этап 2 · Произведения', cls: 'works' },
+  quotes:  { name: 'Этап 3 · Цитаты', cls: 'quotes' },
+  themes:  { name: 'Этап 4 · Темы', cls: 'themes' }
+};
+
+const STAGE_TYPES = {
+  authors: ['quoteToAuthor','titleToAuthor'],
+  works:   ['quoteToTitle','authorToTitle'],
+  quotes:  ['titleToQuote','questionToQuote'],
+  themes:  ['workToTheme','quoteToTheme'],
+  mix:     ['quoteToAuthor','titleToAuthor','quoteToTitle','authorToTitle','titleToQuote','questionToQuote','workToTheme','quoteToTheme']
+};
+
+const TYPE_STAGE = {
+  quoteToAuthor: 'authors', titleToAuthor: 'authors',
+  quoteToTitle: 'works', authorToTitle: 'works',
+  titleToQuote: 'quotes', questionToQuote: 'quotes',
+  workToTheme: 'themes', quoteToTheme: 'themes'
+};
+
+function trimText(s, n) { return s.length > n ? s.slice(0,n) + '…' : s; }
+function stripQuotes(s) { return s.replace(/[«»]/g, ''); }
+
+const Q_BUILDERS = {
+  quoteToAuthor(c) {
+    const correct = c.author;
+    const pool = ALL_AUTHORS.filter(a => a !== correct);
+    return {
+      header: 'Чьи это строки?',
+      preview: trimText(c.quote, 240), previewClass: '',
+      options: shuffle([correct, ...shuffle(pool).slice(0,3)]),
+      correct, longOpts: false
+    };
+  },
+  titleToAuthor(c) {
+    if (TITLE_AUTHORS[c.title].size > 1) return null;
+    const correct = c.author;
+    const pool = ALL_AUTHORS.filter(a => a !== correct);
+    return {
+      header: 'Кто автор этого произведения?',
+      preview: c.title, previewClass: 'plain',
+      options: shuffle([correct, ...shuffle(pool).slice(0,3)]),
+      correct, longOpts: false
+    };
+  },
+  quoteToTitle(c) {
+    const correct = c.title;
+    const wrong = [...new Set(ALL_CARDS.filter(x => x.title !== correct).map(x => x.title))];
+    if (wrong.length < 3) return null;
+    return {
+      header: 'Из какого это произведения?',
+      preview: trimText(c.quote, 240), previewClass: '',
+      options: shuffle([correct, ...shuffle(wrong).slice(0,3)]),
+      correct, longOpts: false
+    };
+  },
+  authorToTitle(c) {
+    const correct = c.title;
+    const wrong = [...new Set(ALL_CARDS.filter(x => x.author !== c.author).map(x => x.title))]
+      .filter(t => t !== correct);
+    if (wrong.length < 3) return null;
+    return {
+      header: 'Что из этого написал ' + c.author + '?',
+      preview: null,
+      options: shuffle([correct, ...shuffle(wrong).slice(0,3)]),
+      correct, longOpts: false
+    };
+  },
+  titleToQuote(c) {
+    const correct = c.quote;
+    const wrong = [...new Set(ALL_CARDS.filter(x => x.quote !== correct).map(x => x.quote))];
+    if (wrong.length < 3) return null;
+    return {
+      header: 'Какая цитата из «' + stripQuotes(c.title) + '» — ' + c.author + '?',
+      preview: null,
+      options: shuffle([correct, ...shuffle(wrong).slice(0,3)]),
+      correct, longOpts: true
+    };
+  },
+  questionToQuote(c) {
+    const correct = c.quote;
+    const wrong = [...new Set(ALL_CARDS.filter(x => x.quote !== correct).map(x => x.quote))];
+    if (wrong.length < 3) return null;
+    return {
+      header: c.question,
+      preview: null,
+      options: shuffle([correct, ...shuffle(wrong).slice(0,3)]),
+      correct, longOpts: true
+    };
+  },
+  workToTheme(c) {
+    const correct = c.topic;
+    const pool = ALL_TOPICS.filter(t => t !== correct);
+    return {
+      header: 'К какой теме относится это произведение?',
+      preview: c.author + ' · ' + c.title, previewClass: 'plain',
+      options: shuffle([correct, ...shuffle(pool).slice(0,3)]),
+      correct, longOpts: false
+    };
+  },
+  quoteToTheme(c) {
+    const correct = c.topic;
+    const pool = ALL_TOPICS.filter(t => t !== correct);
+    return {
+      header: 'К какой теме относится эта цитата?',
+      preview: trimText(c.quote, 240), previewClass: '',
+      options: shuffle([correct, ...shuffle(pool).slice(0,3)]),
+      correct, longOpts: false
+    };
+  }
+};
+
+function pickQuestion(stage, card) {
+  const types = STAGE_TYPES[stage] || STAGE_TYPES.mix;
+  const order = shuffle(types);
+  for (const t of order) {
+    const q = Q_BUILDERS[t](card);
+    if (q) return { ...q, type: t };
+  }
+  return { ...Q_BUILDERS.quoteToAuthor(card), type: 'quoteToAuthor' };
+}
+
+const DAILY_GOAL = 30;
+const TOTAL_CARDS = ALL_CARDS.length;
+const TODAY = new Date().toISOString().slice(0,10);
+const savedDailyDay = localStorage.getItem('p_dailyDay');
+const initialDailyXp = (savedDailyDay === TODAY) ? parseInt(localStorage.getItem('p_dailyXp') || '0') : 0;
+
+const state = {
+  xp: parseInt(localStorage.getItem('p_xp') || '0'),
+  streak: parseInt(localStorage.getItem('p_streak') || '0'),
+  hearts: 5,
+  lastDay: localStorage.getItem('p_lastDay') || '',
+  mistakes: JSON.parse(localStorage.getItem('p_mistakes') || '[]'),
+  mastered: JSON.parse(localStorage.getItem('p_mastered') || '{"authors":[],"works":[],"quotes":[],"themes":[]}'),
+  dailyXp: initialDailyXp,
+  dailyDay: TODAY,
+  currentStage: 'mix',
+  lessonCards: [],
+  lessonIdx: 0,
+  lessonCorrect: 0,
+  lessonWrong: 0,
+  lessonXp: 0,
+  currentQ: null,
+  selected: null,
+  answered: false
+};
+
+function save() {
+  localStorage.setItem('p_xp', state.xp);
+  localStorage.setItem('p_streak', state.streak);
+  localStorage.setItem('p_mistakes', JSON.stringify(state.mistakes));
+  localStorage.setItem('p_lastDay', state.lastDay);
+  localStorage.setItem('p_mastered', JSON.stringify(state.mastered));
+  localStorage.setItem('p_dailyDay', state.dailyDay);
+  localStorage.setItem('p_dailyXp', state.dailyXp);
+}
+
+function updateStreakOnFinish() {
+  const today = new Date().toISOString().slice(0,10);
+  if (state.lastDay === today) return;
+  const y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  state.streak = (state.lastDay === y) ? state.streak + 1 : 1;
+  state.lastDay = today;
+  save();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function pluralize(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'карточка';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'карточки';
+  return 'карточек';
+}
+
+function renderHome() {
+  document.getElementById('streak-val').textContent = state.streak;
+  document.getElementById('xp-val').textContent = state.xp;
+  const m = state.mistakes.length;
+  document.getElementById('mistakes-count').textContent = m + ' ' + pluralize(m);
+  const mu = document.getElementById('mistakes-card');
+  if (m === 0) mu.classList.add('disabled'); else mu.classList.remove('disabled');
+
+  document.getElementById('daily-xp-val').textContent = state.dailyXp;
+  document.getElementById('daily-goal-val').textContent = DAILY_GOAL;
+  document.getElementById('daily-bar').style.width = Math.min(100, state.dailyXp / DAILY_GOAL * 100) + '%';
+
+  ['authors','works','quotes','themes'].forEach(stage => {
+    const mastered = (state.mastered[stage] || []).length;
+    const pct = Math.min(100, mastered / TOTAL_CARDS * 100);
+    const bar = document.getElementById('prog-bar-' + stage);
+    const txt = document.getElementById('prog-txt-' + stage);
+    if (bar) bar.style.width = pct + '%';
+    if (txt) txt.textContent = mastered + ' / ' + TOTAL_CARDS;
+  });
+}
+
+function setHomeMode(m) {
+  document.getElementById('mode-lessons').classList.toggle('active', m === 'lessons');
+  document.getElementById('mode-browse').classList.toggle('active', m === 'browse');
+  document.getElementById('lessons-view').classList.toggle('hidden', m !== 'lessons');
+  document.getElementById('browse-view').classList.toggle('hidden', m !== 'browse');
+  if (m === 'browse') renderBrowse();
+}
+
+function renderBrowse() {
+  const list = document.getElementById('browse-list');
+  const grouped = {};
+  ALL_CARDS.forEach(c => { (grouped[c.topic] = grouped[c.topic] || []).push(c); });
+  list.innerHTML = '';
+  Object.entries(grouped).forEach(([topic, cards]) => {
+    let html = `<div class="browse-topic-h">${escapeHtml(topic)}</div>`;
+    cards.forEach(c => {
+      const q = c.quote.length > 140 ? c.quote.slice(0,140) + '…' : c.quote;
+      html += `<div class="browse-row"><div class="browse-row-h">${escapeHtml(c.author)} · ${escapeHtml(c.title)}</div><div class="browse-row-q">${escapeHtml(q)}</div></div>`;
+    });
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    while (wrap.firstChild) list.appendChild(wrap.firstChild);
+  });
+}
+
+function startMistakes() {
+  if (state.mistakes.length === 0) return;
+  startLesson('mistakes', 0);
+}
+
+function startLesson(stage, count) {
+  state.currentStage = stage;
+  let pool;
+  if (stage === 'mistakes') {
+    pool = state.mistakes.map(id => ALL_CARDS[id]).filter(Boolean);
+    count = pool.length;
+  } else {
+    pool = [...ALL_CARDS];
+  }
+  pool = shuffle(pool);
+  if (count > 0 && pool.length > count) pool = pool.slice(0, count);
+
+  state.lessonCards = pool;
+  state.lessonIdx = 0;
+  state.lessonCorrect = 0;
+  state.lessonWrong = 0;
+  state.lessonXp = 0;
+  state.hearts = 5;
+
+  document.getElementById('home-screen').classList.add('hidden');
+  document.getElementById('done-screen').classList.add('hidden');
+  document.getElementById('lesson-screen').classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion() {
+  if (state.lessonIdx >= state.lessonCards.length) return showDone(false);
+  if (state.hearts <= 0) return showDone(true);
+
+  state.answered = false;
+  state.selected = null;
+  const c = state.lessonCards[state.lessonIdx];
+  const stage = (state.currentStage === 'mistakes') ? 'mix' : state.currentStage;
+  const q = pickQuestion(stage, c);
+  state.currentQ = { card: c, ...q };
+
+  document.getElementById('lesson-progress').style.width = (state.lessonIdx / state.lessonCards.length * 100) + '%';
+  document.getElementById('lesson-hearts').textContent = state.hearts;
+
+  document.getElementById('footer').className = 'footer';
+  document.getElementById('fb-icon').classList.add('hidden');
+  document.getElementById('fb-text').innerHTML = '';
+  const btn = document.getElementById('btn-action');
+  btn.textContent = 'Проверить';
+  btn.disabled = true;
+  btn.className = 'btn-primary';
+
+  const stageInfo = STAGE_NAMES[TYPE_STAGE[q.type]];
+  const badgeWrap = document.getElementById('q-stage-badge');
+  badgeWrap.innerHTML = stageInfo ? `<span class="stage-badge ${stageInfo.cls}">${stageInfo.name}</span>` : '';
+
+  document.getElementById('q-header').textContent = q.header;
+  let html = '';
+  if (q.preview) {
+    const pc = q.previewClass ? ` ${q.previewClass}` : '';
+    html += `<div class="q-quote-card${pc}">${escapeHtml(q.preview)}</div>`;
+  }
+  html += '<div class="choices">';
+  q.options.forEach((o, i) => {
+    const cls = q.longOpts ? 'choice choice-long' : 'choice';
+    html += `<button class="${cls}" data-val="${escapeHtml(o)}" onclick="selectChoice(this)">
+      <span class="choice-num">${i+1}</span>
+      <span class="choice-txt">${escapeHtml(o)}</span>
+    </button>`;
+  });
+  html += '</div>';
+  document.getElementById('q-content').innerHTML = html;
+}
+
+function selectChoice(btn) {
+  if (state.answered) return;
+  document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.selected = btn.dataset.val;
+  document.getElementById('btn-action').disabled = false;
+}
+
+function actionBtn() {
+  if (!state.answered) {
+    state.answered = true;
+    const correct = state.currentQ.correct;
+    const isRight = state.selected === correct;
+
+    document.querySelectorAll('.choice').forEach(b => {
+      b.disabled = true;
+      b.classList.remove('selected');
+      if (b.dataset.val === correct) b.classList.add('correct');
+      else if (b.dataset.val === state.selected && !isRight) b.classList.add('wrong');
+    });
+
+    const footer = document.getElementById('footer');
+    const icon = document.getElementById('fb-icon');
+    const txt = document.getElementById('fb-text');
+    const act = document.getElementById('btn-action');
+    icon.classList.remove('hidden');
+    icon.classList.add('pop');
+    setTimeout(() => icon.classList.remove('pop'), 300);
+
+    const card = state.currentQ.card;
+    const cardIdx = ALL_CARDS.indexOf(card);
+    const tail = `${card.author} · ${card.title}`;
+
+    if (isRight) {
+      state.lessonCorrect++;
+      state.lessonXp += 10;
+      state.xp += 10;
+      state.dailyXp += 10;
+      const stg = TYPE_STAGE[state.currentQ.type];
+      if (stg && state.mastered[stg] && !state.mastered[stg].includes(cardIdx)) {
+        state.mastered[stg].push(cardIdx);
+      }
+      footer.className = 'footer correct';
+      icon.textContent = '✓';
+      const praise = ['Отлично!','Прекрасно!','Великолепно!','Точно!','Браво!'][Math.floor(Math.random()*5)];
+      txt.innerHTML = `${praise}<div class="feedback-detail">+10 XP · ${escapeHtml(tail)}</div>`;
+      act.textContent = 'Дальше';
+      act.className = 'btn-primary';
+      state.mistakes = state.mistakes.filter(x => x !== cardIdx);
+    } else {
+      state.lessonWrong++;
+      state.hearts--;
+      footer.className = 'footer wrong';
+      icon.textContent = '✕';
+      txt.innerHTML = `Правильный ответ:<div class="feedback-detail">${escapeHtml(correct)}<br>${escapeHtml(tail)}</div>`;
+      act.textContent = 'Понятно';
+      act.className = 'btn-primary btn-red';
+      document.getElementById('lesson-hearts').textContent = state.hearts;
+      const hw = document.getElementById('hearts-wrap');
+      hw.classList.add('shake');
+      setTimeout(() => hw.classList.remove('shake'), 400);
+      if (cardIdx >= 0 && !state.mistakes.includes(cardIdx)) state.mistakes.push(cardIdx);
+    }
+    save();
+  } else {
+    state.lessonIdx++;
+    showQuestion();
+  }
+}
+
+function showDone(failed) {
+  document.getElementById('lesson-screen').classList.add('hidden');
+  document.getElementById('done-screen').classList.remove('hidden');
+
+  const total = state.lessonCorrect + state.lessonWrong;
+  const acc = total > 0 ? Math.round(state.lessonCorrect / total * 100) : 0;
+
+  const emoji = document.getElementById('done-emoji');
+  const title = document.getElementById('done-title');
+  const sub = document.getElementById('done-sub');
+
+  if (failed) {
+    emoji.textContent = '💔';
+    title.textContent = 'Кончились жизни';
+    title.style.color = 'var(--red)';
+    sub.textContent = 'Попробуй ещё раз — у тебя получится!';
+  } else {
+    emoji.textContent = acc >= 90 ? '🏆' : acc >= 70 ? '🎉' : acc >= 50 ? '👍' : '💪';
+    title.textContent = acc >= 90 ? 'Безупречно!' : acc >= 70 ? 'Урок завершён!' : 'Готово!';
+    title.style.color = 'var(--green)';
+    sub.textContent = acc >= 90 ? 'Ты прекрасно знаешь поэзию!' : acc >= 70 ? 'Отличная работа!' : acc >= 50 ? 'Хороший результат!' : 'Продолжай — всё получится!';
+    updateStreakOnFinish();
+  }
+
+  document.getElementById('done-xp').textContent = state.lessonXp;
+  document.getElementById('done-acc').textContent = acc + '%';
+  document.getElementById('done-hearts').textContent = state.hearts;
+}
+
+function quitLesson() {
+  if (state.lessonIdx === 0 || confirm('Выйти из урока? Прогресс по уроку не сохранится.')) goHome();
+}
+
+function goHome() {
+  document.getElementById('lesson-screen').classList.add('hidden');
+  document.getElementById('done-screen').classList.add('hidden');
+  document.getElementById('home-screen').classList.remove('hidden');
+  renderHome();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('lesson-screen').classList.contains('hidden')) return;
+  if (e.key >= '1' && e.key <= '4') {
+    const choices = document.querySelectorAll('.choice');
+    const idx = parseInt(e.key) - 1;
+    if (choices[idx] && !choices[idx].disabled) choices[idx].click();
+  } else if (e.key === 'Enter') {
+    const btn = document.getElementById('btn-action');
+    if (!btn.disabled) btn.click();
+  } else if (e.key === 'Escape') {
+    quitLesson();
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
